@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>基金净值计算</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        .fund-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+
+        .fund-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .fund-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .fund-result {
+            background-color: #e7f3ff;
+            border: 1px solid #007bff;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: #dc3545;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .quick-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-buttons button {
+            background-color: #6c757d;
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        .quick-buttons button:hover {
+            background-color: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <h1>基金净值计算</h1>
+
+    <div class="container">
+        <div class="fund-section">
+            <div class="fund-title">求目标净值</div>
+            <div class="fund-config">
+                <div class="form-group">
+                    <label for="netvalue-input">当前净值:</label>
+                    <input type="number" id="netvalue-input" step="0.0001" placeholder="请输入当前净值">
+                </div>
+                <div class="form-group">
+                    <label for="change-percent-input">涨跌幅%:</label>
+                    <input type="number" id="change-percent-input" step="0.01" placeholder="请输入涨跌幅百分比">
+                </div>
+            </div>
+
+            <div class="quick-buttons">
+                <button onclick="setChangePercent(3)">+3%</button>
+                <button onclick="setChangePercent(-3)">-3%</button>
+                <button onclick="setChangePercent(5)">+5%</button>
+                <button onclick="setChangePercent(-5)">-5%</button>
+            </div>
+
+            <button onclick="calculateNetValue()">计算</button>
+            <div id="netvalue-result" class="fund-result" style="display:none;"></div>
+        </div>
+
+        <div class="fund-section">
+            <div class="fund-title">看净值变化</div>
+            <div class="fund-config">
+                <div class="form-group">
+                    <label for="current-value-input">当前净值:</label>
+                    <input type="number" id="current-value-input" step="0.0001" placeholder="请输入当前净值">
+                </div>
+                <div class="form-group">
+                    <label for="anchor-value-input">锚点净值:</label>
+                    <input type="number" id="anchor-value-input" step="0.0001" placeholder="请输入目标净值">
+                </div>
+            </div>
+
+            <button onclick="calculateValueChange()">计算涨跌幅</button>
+            <div id="valuechange-result" class="fund-result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // 根据当前净值和涨跌幅计算变化后的净值
+        function calculateTodayNetValue(currentValue, changePercent) {
+            const newValue = currentValue * (1 + changePercent / 100);
+            return parseFloat(newValue.toFixed(4));
+        }
+
+        // 设置涨跌幅快捷选项
+        function setChangePercent(percent) {
+            document.getElementById('change-percent-input').value = percent;
+        }
+
+        // 计算基金净值变化
+        function calculateNetValue() {
+            try {
+                const currentValue = parseFloat(document.getElementById('netvalue-input').value);
+                const changePercent = parseFloat(document.getElementById('change-percent-input').value);
+
+                if (isNaN(currentValue) || isNaN(changePercent)) {
+                    throw new Error('请确保净值和涨跌幅都已正确填写数字');
+                }
+
+                // 计算变化后的净值
+                const newValue = calculateTodayNetValue(currentValue, changePercent);
+
+                // 计算变化金额
+                const changeAmount = newValue - currentValue;
+
+                const resultDiv = document.getElementById('netvalue-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <p><strong>变化后净值: ${newValue.toFixed(4)}</strong></p>
+                    <p>变化金额: ${changeAmount >= 0 ? '+' : ''}${changeAmount.toFixed(4)}</p>
+                    <p>变化率: ${changePercent >= 0 ? '+' : ''}${changePercent}%</p>
+                `;
+            } catch (error) {
+                const resultDiv = document.getElementById('netvalue-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<div class="error">${error.message}</div>`;
+            }
+        }
+
+        // 计算净值变化百分比（从锚点净值到当前净值）
+        function calculateValueChange() {
+            try {
+                const anchorValue = parseFloat(document.getElementById('anchor-value-input').value);
+                const currentValue = parseFloat(document.getElementById('current-value-input').value);
+
+                if (isNaN(anchorValue) || isNaN(currentValue)) {
+                    throw new Error('请确保锚点净值和当前净值都已正确填写数字');
+                }
+
+                if (anchorValue <= 0) {
+                    throw new Error('锚点净值必须大于0');
+                }
+
+                // 计算涨跌幅百分比：(当前净值 - 锚点净值) / 锚点净值 * 100
+                const changePercent = ((currentValue - anchorValue) / anchorValue) * 100;
+
+                const resultDiv = document.getElementById('valuechange-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `
+                    <p><strong>涨跌幅: ${changePercent >= 0 ? '+' : ''}${changePercent.toFixed(2)}%</strong></p>
+                    <p><small>当前净值: ${currentValue.toFixed(4)}，锚点净值: ${anchorValue.toFixed(4)}</small></p>
+                `;
+            } catch (error) {
+                const resultDiv = document.getElementById('valuechange-result');
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = `<div class="error">${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
